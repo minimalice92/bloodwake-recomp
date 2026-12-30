@@ -172,10 +172,13 @@ static void bw_cheats_apply(void)
 
 /* 0x0005F070 (thiscall, ecx = 0x1CC1B0, no stack arguments, plain ret),
  * called once per boot by Title_Boot, after its cold-boot clear of the
- * launch data block (see the top). */
+ * launch data block (see the top). Also where bw_menu_hooks.c's MENU_QUIT
+ * sign is made sure of, after Title_Boot's XDemos probe. */
 extern void sub_0005F070_gen(void);
+extern void bw_menu_title_boot(void);   /* bw_menu_hooks.c: MENU_QUIT's sign on any disc */
 void sub_0005F070(void)
 {
     bw_cheats_apply();
+    bw_menu_title_boot();
     sub_0005F070_gen();
 }
