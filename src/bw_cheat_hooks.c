@@ -10,12 +10,18 @@
  * that is how a typed code rides every reboot.
  *
  * With [cheats] enabled = 1 the bits are ORed into that dword once, on the
- * session's first boot, right after Title_Boot has read the launch data and
- * before anything reads the cheats: the end of System_Init (0xAB970, called
- * once, from Title_Boot, after the launch data; seen). That is the state
- * typing the codes gives, so from there the game carries them itself, and
- * the game's own rules apply (visiting Game Demos clears them, as on the
- * console). Codes typed at the title still work and add to them.
+ * session's first boot, after Title_Boot has read the launch data and
+ * before anything reads the cheats. Not at the end of System_Init (0xAB970),
+ * as before: on a cold boot (no SPLASH launch data: the game object's byte
+ * +0 set) Title_Boot clears the whole block, cheat dword included, right
+ * after System_Init returns (0xAAB3D: rep stosd of 0x2EE dwords at +8; seen
+ * in a playtest with a write watchpoint, the bits gone 9 ms after they were
+ * set). So at Title_Boot's next call, sub_0005F070 (0xAAB77, its only
+ * caller; a 19-byte leaf that copies +0x18..+0x1F out), on every path.
+ * That is the state typing the codes gives, so from there the game carries
+ * them itself, and the game's own rules apply (visiting Game Demos clears
+ * them, as on the console). Codes typed at the title still work and add to
+ * them.
  *
  * "First boot": the session's first boot, not one the game rebooted into.
  * The port's launchers start those with BW_LAUNCH_DATA_FILE set to the game's
@@ -28,9 +34,9 @@
  * Original: Original masks it off, with a log line.
  *
  * tools/run_pipeline.py hands this file to the generator (bw_*_hooks.c), so
- * System_Init is emitted as sub_000AB970_gen and its caller reaches the
+ * 0x5F070 is emitted as sub_0005F070_gen and its caller reaches the
  * wrapper. With [cheats] off or missing the wrapper calls the body and
- * nothing else. The hook check (item 62) has System_Init and
+ * nothing else. The hook check (item 62) has 0x5F070 and
  * Cheats_MatchCodes as rows tagged CHEATS: on a copy that differs there, the
  * launcher's cheats stay off.
  *
@@ -164,11 +170,15 @@ static void bw_cheats_apply(void)
             (unsigned)before, (unsigned)C_MEM32(BW_CHEAT_DWORD));
 }
 
-/* System_Init, 0x000AB970 (thiscall, ecx = 0x1E6980, no stack arguments),
- * called once per boot by Title_Boot after the launch data is in place. */
-extern void sub_000AB970_gen(void);
-void sub_000AB970(void)
+/* 0x0005F070 (thiscall, ecx = 0x1CC1B0, no stack arguments, plain ret),
+ * called once per boot by Title_Boot, after its cold-boot clear of the
+ * launch data block (see the top). Also where bw_menu_hooks.c's MENU_QUIT
+ * sign is made sure of, after Title_Boot's XDemos probe. */
+extern void sub_0005F070_gen(void);
+extern void bw_menu_title_boot(void);   /* bw_menu_hooks.c: MENU_QUIT's sign on any disc */
+void sub_0005F070(void)
 {
-    sub_000AB970_gen();
     bw_cheats_apply();
+    bw_menu_title_boot();
+    sub_0005F070_gen();
 }

@@ -16,6 +16,12 @@
  *   - Text_GetString's wrapper writes the new label over the old one in the
  *     loaded string table, once, the first time the key is asked for: the new
  *     label is shorter, so it fits in place, and every later lookup gets it.
+ *   - The sign is there on any disc: the main menu (0x3EE40, 0x3F440) leaves
+ *     it out while the game object's byte +2 (0x1E5CF2) is 0, and Title_Boot
+ *     sets that byte only when d:\XDemos\XDemos.xbe opens (seen: a rebuilt
+ *     disc image without the XDemos folder showed no sign).
+ *     bw_menu_title_boot sets it, after the probe and before the menus
+ *     (bw_cheat_hooks.c's wrapper of Title_Boot's call at 0xAAB77).
  *   - System_LaunchXDemos (0xAB0B0; its only caller is FrontEnd_Update's
  *     state 14, reached only from the main menu, so no mission is running and
  *     no save is being written; seen) closes the game instead, the way closing
@@ -101,6 +107,16 @@ void sub_000AA330(void)
         fprintf(stderr, "[MENU] Quit Game: the main menu's Game Demos sign reads \"%s\" "
                 "(MENU_QUIT)\n", k_quit_label);
     }
+}
+
+/* Title_Boot, once a boot, after its XDemos probe (see the top). */
+void bw_menu_title_boot(void)
+{
+    if (!bw_fix_enabled(BW_FIX_MENU_QUIT) || M_MEM8(0x001E5CF2u))
+        return;
+    M_MEM8(0x001E5CF2u) = 1;
+    fprintf(stderr, "[MENU] Quit Game: this disc has no XDemos, so the main menu would leave "
+            "out the sign; shown (MENU_QUIT)\n");
 }
 
 /* ---- item 78: the choice --------------------------------------------------- */
