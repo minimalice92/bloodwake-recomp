@@ -377,6 +377,10 @@ static const BwSetting s_set[] = {
       "click goes back and the wheel moves up and down. The pointer hides while you "
       "play.",
       "on", "remastered", ON_OFF(MENU_MOUSE) },
+    { "Fixes", "fixes", "intro_skip", "Skip the intro",
+      "Start-up goes straight to the main menu, past the studio logos and the Press "
+      "START screen.",
+      "off", "remastered", ON_OFF(INTRO_SKIP) },
 
     /* ---- Controls ---------------------------------------------------------------- */
     /* Call 89: On by default (mouse-and-keyboard play without a pad); a file
