@@ -861,6 +861,46 @@ static void m_mouse_frame(void)
     }
 }
 
+/* ---- the intro and the title (INTRO_SKIP) ----------------------------------
+ *
+ * FrontEnd_Update (0x5C550) runs the screen of the front end's state (FE +0,
+ * 0x1C8180) through its table at 0x5C7E4: 0 the intro (0x57880: the two studio
+ * logo movies, d:\video\MS_ACeSLogo_Movie and SFSLogo00, from the table at
+ * 0x190D80), 2 the title (Press START), 3 the main menu (seen). The intro
+ * skips a movie on a press of accept or START (0x577E0 reads the merged
+ * 0x1C81F4 and 0x1C81F8; seen), and after the second it sets state 2 itself.
+ *
+ * So after FrontEnd_UpdateMenuNav's body, as the mouse's clicks are: in state
+ * 0, accept and START pressed every frame (the game's own skip, movie by
+ * movie); then in state 2, START for player 1 (the title takes only it),
+ * every frame until the state moves on, for the title that follows the intro
+ * only, once a boot: a later visit to the title is left alone. A boot that
+ * doesn't start with the intro (a reboot back into the menus) is untouched.
+ * The hook check has FrontEnd_Update with its table, 0x57880 and 0x577E0 as
+ * rows tagged INTRO_SKIP: on a copy that differs there, the intro plays. */
+#define FE_ST_INTRO 0u
+
+static void m_intro_skip(void)
+{
+    static int phase;                          /* 0 no intro yet, 1 skipping, 2 done */
+    uint32_t state = M_MEM32(FE_VA);
+    if (phase == 2)
+        return;
+    if (state == FE_ST_INTRO) {
+        if (!phase)
+            fprintf(stderr, "[MENU] Skip the intro: the logo movies and the title are passed "
+                    "(INTRO_SKIP)\n");
+        phase = 1;
+        m_press_accept_start();
+    } else if (phase == 1 && state == FE_ST_TITLE)
+        m_press_accept_start();
+    else if (phase == 1 && state != 1u) {
+        phase = 2;
+        fprintf(stderr, "[MENU] Skip the intro: on the main menu (front-end state %u)\n",
+                (unsigned)state);
+    }
+}
+
 extern void sub_0005C060_gen(void);
 void sub_0005C060(void)
 {
@@ -874,6 +914,8 @@ void sub_0005C060(void)
         if (nav)
             bw_lat_ev(BW_LAT_MENU, bw_lat_now(), nav, 0, 0, 0, 0, 0, 0.0, 0.0);
     }
+    if (bw_fix_enabled(BW_FIX_INTRO_SKIP))
+        m_intro_skip();
     if (bw_fix_enabled(BW_FIX_MENU_MOUSE))
         m_mouse_frame();
 }

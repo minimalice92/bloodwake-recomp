@@ -584,6 +584,17 @@ Applies to: Remastered. Default: **On**.
 | On (default) | `fix:+MENU_MOUSE` |
 | Off | `fix:-MENU_MOUSE` |
 
+### Skip the intro
+
+Start-up goes straight to the main menu, past the studio logos and the Press START screen.
+
+Applies to: Remastered. Default: **Off**.
+
+| Choice | Under the hood |
+|---|---|
+| On | `fix:+INTRO_SKIP` |
+| Off (default) | `fix:-INTRO_SKIP` |
+
 ## Controls
 
 ### Keyboard as a controller
