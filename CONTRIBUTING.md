@@ -28,6 +28,7 @@ Ports to other systems are welcome. They're the fork's own work, and this projec
 - **Check your generation:** `fingerprints/generated.json` records the public generation's file hashes, with the toolkit commit, Python and capstone versions pinned. If yours match, you're building the same game code we test.
   - The hashes are of the files as written on Windows, with CRLF line endings. On other systems, convert LF to CRLF before you compare.
 - **Keep the guard on.** `tools/git-hooks/pre-commit` is executable since 0.3.2, so `core.hooksPath` works on macOS and Linux too. Since 0.3.3 it also keeps build output (`build/`, `build-*/`) out of commits.
+- **Known ports:** [BloodWake-AppleSilicon](https://github.com/Tzeentchnet/BloodWake-AppleSilicon) for Apple Silicon Macs (Metal), and [bloodwake-linux](https://github.com/Phaeilo/bloodwake-linux) for Linux (DXVK on Vulkan, SDL2).
 
 ## Takedown
 If you represent the rights holders, see the [README](README.md#contact-and-takedown).
